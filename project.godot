@@ -1,0 +1,27 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; but it can also be edited by text editor.
+
+config_version=5
+
+[application]
+
+config/name="ScrapLine"
+config/description="Active incremental scrap recycling automation game."
+config/version="0.1.0-dev"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.12, 0.13, 0.15, 1)

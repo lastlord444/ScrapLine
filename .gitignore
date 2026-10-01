@@ -1,0 +1,59 @@
+# Godot 4+ specific ignores
+.godot/
+*.translation
+
+# Build and export outputs
+builds/
+exports/
+dist/
+work/
+temp/
+logs/
+screenshots/
+
+# Python / virtualenv
+.venv/
+__pycache__/
+*.pyc
+
+# IDEs
+.idea/
+.vscode/
+
+# Agent local / MCP
+.codex/
+.agent-local/
+.mcp.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+credentials/
+secrets/
+
+*.pem
+*.key
+*.pfx
+
+export_credentials.cfg
+
+# System files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+
+# Raw heavy source assets & media
+*.psd
+*.kra
+*.blend
+*.aep
+*.mp4
+*.mov
+*.zip
+*.7z
