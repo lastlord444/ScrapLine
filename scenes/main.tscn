@@ -1,32 +1,64 @@
-[gd_scene load_steps=2 format=3 uid="uid://b8d6j4a1c5e7f"]
+[gd_scene load_steps=5 format=3 uid="uid://b8d6j4a1c5e7f"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://c8scrapbin01" path="res://scenes/scrap_bin.tscn" id="2_bin"]
+[ext_resource type="PackedScene" uid="uid://b7hudmain01" path="res://ui/hud.tscn" id="3_hud"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.1, 0.12, 0.15, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Workbench" type="Node2D" parent="."]
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/CenterContainer"]
-layout_mode = 2
-theme_override_constants/separation = 12
+[node name="TableBackground" type="ColorRect" parent="Workbench"]
+offset_left = 100.0
+offset_top = 90.0
+offset_right = 1180.0
+offset_bottom = 480.0
+mouse_filter = 2
+color = Color(0.15, 0.17, 0.22, 1)
 
-[node name="TitleLabel" type="Label" parent="CanvasLayer/CenterContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "SCRAPLINE"
-horizontal_alignment = 1
+[node name="TableBorder" type="ReferenceRect" parent="Workbench"]
+offset_left = 100.0
+offset_top = 90.0
+offset_right = 1180.0
+offset_bottom = 480.0
+mouse_filter = 2
+border_color = Color(0.3, 0.35, 0.42, 1)
+border_width = 3.0
+editor_only = false
 
-[node name="SubtitleLabel" type="Label" parent="CanvasLayer/CenterContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 1)
-text = "DEVELOPMENT BUILD — BOOTSTRAP READY"
-horizontal_alignment = 1
+[node name="TableLabel" type="Label" parent="Workbench"]
+offset_left = 120.0
+offset_top = 100.0
+offset_right = 400.0
+offset_bottom = 125.0
+theme_override_colors/font_color = Color(0.5, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "MANUAL INTAKE WORKBENCH"
+
+[node name="BinsContainer" type="Node2D" parent="."]
+
+[node name="IronBin" parent="BinsContainer" instance=ExtResource("2_bin")]
+position = Vector2(280, 580)
+accepted_type = "iron"
+
+[node name="CopperBin" parent="BinsContainer" instance=ExtResource("2_bin")]
+position = Vector2(640, 580)
+accepted_type = "copper"
+
+[node name="PlasticBin" parent="BinsContainer" instance=ExtResource("2_bin")]
+position = Vector2(1000, 580)
+accepted_type = "plastic"
+
+[node name="ScrapContainer" type="Node2D" parent="."]
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 2.0
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

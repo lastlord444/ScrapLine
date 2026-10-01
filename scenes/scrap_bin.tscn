@@ -1,0 +1,52 @@
+[gd_scene load_steps=3 format=3 uid="uid://c8scrapbin01"]
+
+[ext_resource type="Script" path="res://scenes/scrap_bin.gd" id="1_bin"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bin"]
+size = Vector2(200, 140)
+
+[node name="ScrapBin" type="Area2D" groups=["bins"]]
+script = ExtResource("1_bin")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_bin")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="BackgroundRect" type="ColorRect" parent="Visuals"]
+offset_left = -100.0
+offset_top = -70.0
+offset_right = 100.0
+offset_bottom = 70.0
+mouse_filter = 2
+color = Color(0.16, 0.18, 0.22, 0.95)
+
+[node name="BorderRect" type="ReferenceRect" parent="Visuals"]
+offset_left = -100.0
+offset_top = -70.0
+offset_right = 100.0
+offset_bottom = 70.0
+mouse_filter = 2
+border_color = Color(0.6, 0.65, 0.7, 1)
+border_width = 2.0
+editor_only = false
+
+[node name="TitleLabel" type="Label" parent="Visuals"]
+offset_left = -95.0
+offset_top = -50.0
+offset_right = 95.0
+offset_bottom = -15.0
+theme_override_font_sizes/font_size = 18
+text = "BIN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SubLabel" type="Label" parent="Visuals"]
+offset_left = -95.0
+offset_top = -10.0
+offset_right = 95.0
+offset_bottom = 25.0
+theme_override_font_sizes/font_size = 15
+text = "+$1 / piece"
+horizontal_alignment = 1
+vertical_alignment = 1
