@@ -38,4 +38,5 @@ Every AI session / subagent MUST read documents in this exact order:
 
 ## CURRENT NEXT TASK
 **DAY 3 — CONVEYOR + SECOND AUTOMATION BOTTLENECK**
-*(If Magnet is completed and verified; otherwise resolve any active blockers on Magnet automation.)*
+- **Prerequisite Status**: Bootstrap, Manual Sorting (Phase D), and Scrap Magnet (Phase E) are 100% completed, verified via automated acceptance test suite, and merged to `main`.
+- **Immediate Next Goal**: Implement continuous conveyor intake feed from left workbench boundary and introduce the second sorting bottleneck (conveyor congestion + sorter split gates).
