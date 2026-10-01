@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" uid="uid://c8scrapbin01" path="res://scenes/scrap_bin.tscn" id="2_bin"]
 [ext_resource type="PackedScene" uid="uid://b7hudmain01" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" uid="uid://e4magnet01" path="res://scenes/magnet.tscn" id="4_magnet"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -60,5 +61,8 @@ accepted_type = "plastic"
 
 [node name="SpawnTimer" type="Timer" parent="."]
 wait_time = 2.0
+
+[node name="ScrapMagnet" parent="." instance=ExtResource("4_magnet")]
+position = Vector2(280, 460)
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]

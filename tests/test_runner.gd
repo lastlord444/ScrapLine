@@ -1,6 +1,13 @@
 class_name TestRunner
 extends SceneTree
 
+const ScrapMagnet = preload("res://scenes/magnet.gd")
+const ScrapItem = preload("res://scenes/scrap_item.gd")
+const ScrapBin = preload("res://scenes/scrap_bin.gd")
+const GameSession = preload("res://scenes/main.gd")
+const GameState = preload("res://systems/game_state.gd")
+const EconomyConfig = preload("res://data/economy_config.gd")
+
 func _init() -> void:
 	print("========================================")
 	print("[ScrapLine TestRunner] Starting Automated Acceptance Tests...")
@@ -47,6 +54,39 @@ func _init() -> void:
 		passed += 1
 	else:
 		print("FAIL: test_workbench_bounds")
+		failed += 1
+
+	# Test 6: Magnet Purchase and Single Charge Protection
+	if test_magnet_purchase():
+		print("PASS: test_magnet_purchase")
+		passed += 1
+	else:
+		print("FAIL: test_magnet_purchase")
+		failed += 1
+
+	# Test 7: Magnet Material Selectivity (Iron Only, Ignore Copper/Plastic)
+	if test_magnet_selectivity():
+		print("PASS: test_magnet_selectivity")
+		passed += 1
+	else:
+		print("FAIL: test_magnet_selectivity")
+		failed += 1
+
+	# Test 8: Magnet Player Precedence (No Theft while Dragged)
+	if test_magnet_player_protection():
+		print("PASS: test_magnet_player_protection")
+		passed += 1
+	else:
+		print("FAIL: test_magnet_player_protection")
+		failed += 1
+
+	# Test 9: First Automation Progression & Pacing Telemetry
+	var sim_seconds = test_first_automation_pacing()
+	if sim_seconds > 0.0:
+		print("PASS: test_first_automation_pacing (Simulated Time: ", sim_seconds, "s)")
+		passed += 1
+	else:
+		print("FAIL: test_first_automation_pacing")
 		failed += 1
 
 	print("========================================")
@@ -232,3 +272,162 @@ func test_workbench_bounds() -> bool:
 	item.free()
 	session.free()
 	return true
+
+func test_magnet_purchase() -> bool:
+	var state = GameState.new()
+	var cost = EconomyConfig.MAGNET_COST
+	
+	# Insufficient credits
+	state.add_credits(cost - 5)
+	if state.try_purchase("magnet", cost):
+		return false
+	if state.is_unlocked("magnet"):
+		return false
+	if state.credits != (cost - 5):
+		return false
+		
+	# Add remaining credits to meet exact cost
+	state.add_credits(5)
+	if not state.try_purchase("magnet", cost):
+		return false
+	if not state.is_unlocked("magnet"):
+		return false
+	if state.credits != 0:
+		return false
+		
+	# Attempt double purchase (e.g. double click)
+	state.add_credits(50)
+	if state.try_purchase("magnet", cost):
+		return false
+	if state.credits != 50: # Must not charge again
+		return false
+		
+	return true
+
+func test_magnet_selectivity() -> bool:
+	var session = GameSession.new()
+	var magnet_scene = load("res://scenes/magnet.tscn")
+	var bin_scene = load("res://scenes/scrap_bin.tscn")
+	var item_scene = load("res://scenes/scrap_item.tscn")
+	
+	var magnet: ScrapMagnet = magnet_scene.instantiate()
+	var iron_bin: ScrapBin = bin_scene.instantiate()
+	iron_bin.accepted_type = "iron"
+	var container = Node2D.new()
+	
+	magnet.setup(session, container, iron_bin)
+	magnet.is_active = true
+	magnet.current_state = ScrapMagnet.MagnetState.SEARCHING
+	
+	# Add Copper item
+	var copper: ScrapItem = item_scene.instantiate()
+	copper.material_type = "copper"
+	copper.setup_material()
+	container.add_child(copper)
+	
+	# Add Plastic item
+	var plastic: ScrapItem = item_scene.instantiate()
+	plastic.material_type = "plastic"
+	plastic.setup_material()
+	container.add_child(plastic)
+	
+	# Trigger magnet scan
+	magnet._on_scan_timer_timeout()
+	# Verify magnet did NOT pick copper or plastic
+	if magnet.target_item != null:
+		return false
+		
+	# Now add Iron item
+	var iron: ScrapItem = item_scene.instantiate()
+	iron.material_type = "iron"
+	iron.setup_material()
+	container.add_child(iron)
+	
+	# Trigger magnet scan
+	magnet._on_scan_timer_timeout()
+	# Verify magnet selected the iron item
+	if magnet.target_item != iron:
+		return false
+		
+	# Clean up
+	iron.free()
+	plastic.free()
+	copper.free()
+	container.free()
+	iron_bin.free()
+	magnet.free()
+	session.free()
+	return true
+
+func test_magnet_player_protection() -> bool:
+	var session = GameSession.new()
+	var magnet_scene = load("res://scenes/magnet.tscn")
+	var bin_scene = load("res://scenes/scrap_bin.tscn")
+	var item_scene = load("res://scenes/scrap_item.tscn")
+	
+	var magnet: ScrapMagnet = magnet_scene.instantiate()
+	var iron_bin: ScrapBin = bin_scene.instantiate()
+	iron_bin.accepted_type = "iron"
+	var container = Node2D.new()
+	
+	magnet.setup(session, container, iron_bin)
+	magnet.is_active = true
+	magnet.current_state = ScrapMagnet.MagnetState.SEARCHING
+	
+	var iron: ScrapItem = item_scene.instantiate()
+	iron.material_type = "iron"
+	iron.setup_material()
+	iron.state = ScrapItem.State.DRAGGED # Actively held by player!
+	container.add_child(iron)
+	
+	# Trigger magnet scan
+	magnet._on_scan_timer_timeout()
+	# Verify magnet did NOT steal player's dragged item!
+	if magnet.target_item != null:
+		return false
+		
+	# Player drops item back to IDLE
+	iron.state = ScrapItem.State.IDLE
+	magnet._on_scan_timer_timeout()
+	if magnet.target_item != iron:
+		return false
+		
+	iron.free()
+	container.free()
+	iron_bin.free()
+	magnet.free()
+	session.free()
+	return true
+
+func test_first_automation_pacing() -> float:
+	# Simulates sorting progression based on material weights:
+	# Iron: 50% ($2), Copper: 25% ($3), Plastic: 25% ($1)
+	# Expected value per sort = 0.50*2 + 0.25*3 + 0.25*1 = 1.0 + 0.75 + 0.25 = 2.0 credits/sort
+	# To reach 30 credits requires approx 15 sorts.
+	# With a human sort speed of 4.5 seconds per item (including pickup, drag, delivery feedback):
+	# 15 sorts * 4.5s = 67.5 seconds.
+	var state = GameState.new()
+	var target_cost = EconomyConfig.MAGNET_COST
+	var elapsed_seconds: float = 0.0
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 42 # deterministic seed
+	
+	while state.credits < target_cost and elapsed_seconds < 300.0:
+		var roll = rng.randf()
+		var item_val = 1
+		if roll < 0.50:
+			item_val = 2 # iron
+		elif roll < 0.75:
+			item_val = 3 # copper
+		else:
+			item_val = 1 # plastic
+			
+		# Player sorts item
+		state.add_credits(item_val)
+		# Average sort time: 3.5 to 5.0 seconds
+		elapsed_seconds += rng.randf_range(3.5, 5.0)
+		
+	if state.credits >= target_cost and elapsed_seconds >= 50.0 and elapsed_seconds <= 180.0:
+		return elapsed_seconds
+	return 0.0
+

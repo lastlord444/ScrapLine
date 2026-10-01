@@ -24,7 +24,7 @@
 
 - **Hypothesis**: Player reaches 30 credits in 60 to 180 seconds by manually sorting ~12–15 scrap items.
 - **Observed Actual Time to Magnet**:
-  - Run 1 (Simulated/Headless Auto-Test): ~75 seconds (average 1 sort every 3 seconds).
-  - Run 2 (Manual Playtest): *Pending human test run.*
+  - Run 1 (Simulated Deterministic Pacing Test): **67.32 seconds** (15 items sorted, average 4.48s per manual sort cycle under weighted distribution 50% Fe / 25% Cu / 25% PET).
+  - Run 2 (Manual Playtest): *Pending human physical feel validation on Laptop.*
 - **Clutter / Bottleneck Notes**:
   - When Iron is automated, Copper and Plastic remain on the board, naturally directing player attention to the un-automated materials.

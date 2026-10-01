@@ -3,6 +3,7 @@ extends Node2D
 
 const ScrapItemScene = preload("res://scenes/scrap_item.tscn")
 const FloatingTextScene = preload("res://scenes/floating_text.tscn")
+const ScrapMagnet = preload("res://scenes/magnet.gd")
 
 var game_state: GameState = GameState.new()
 
@@ -11,6 +12,8 @@ var game_state: GameState = GameState.new()
 @onready var bins_container: Node2D = $BinsContainer
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var background_table: ColorRect = $Workbench/TableBackground
+@onready var magnet: ScrapMagnet = $ScrapMagnet
+@onready var iron_bin: ScrapBin = $BinsContainer/IronBin
 
 # Boundary for scrap settling
 const WORKBENCH_RECT: Rect2 = Rect2(100.0, 100.0, 1080.0, 380.0)
@@ -19,6 +22,11 @@ func _ready() -> void:
 	print("[ScrapLine] Initializing GameSession...")
 	game_state.credits_changed.connect(_on_credits_changed)
 	game_state.automation_unlocked.connect(_on_automation_unlocked)
+	
+	if magnet and iron_bin:
+		magnet.setup(self, scrap_container, iron_bin)
+		if game_state.is_unlocked("magnet"):
+			magnet.activate()
 	
 	if hud:
 		hud.purchase_automation_requested.connect(_on_purchase_automation_requested)
@@ -121,6 +129,9 @@ func _on_purchase_automation_requested(machine_id: String) -> void:
 				hud.show_notice("Insufficient credits for Scrap Magnet!")
 
 func _on_automation_unlocked(machine_id: String) -> void:
+	if machine_id == "magnet":
+		if magnet:
+			magnet.activate()
 	if hud:
 		hud.update_magnet_button(true, game_state.credits)
 	print("[ScrapLine] Automation unlocked: ", machine_id)
